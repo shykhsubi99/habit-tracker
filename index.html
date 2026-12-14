@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Month Habit Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">HT</span>
+        <div>
+          <p class="eyebrow">Personal dashboard</p>
+          <h1>Month Habit Tracker</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="month-picker" aria-label="Choose month and year">
+          <label for="month">Month</label>
+          <select id="month" aria-label="Month"></select>
+          <label for="year">Year</label>
+          <select id="year" aria-label="Year"></select>
+        </div>
+        <button id="themeToggle" class="icon-button" type="button" aria-label="Switch to dark mode" title="Switch theme">
+          <span class="theme-icon" aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="overview" aria-label="Habit overview">
+        <article class="progress-card">
+          <div class="progress-copy">
+            <p class="eyebrow">Overall progress</p>
+            <div class="progress-value"><strong id="progressPct">0%</strong><span>completed</span></div>
+            <p id="progressMeta">0 of 0 habits completed</p>
+          </div>
+          <div id="progressRing" class="progress-ring" role="img" aria-label="0 percent complete">
+            <div class="progress-ring-inner">
+              <span id="ringPct">0%</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="today-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Today</p>
+              <h2 id="todayTitle">Daily habits</h2>
+            </div>
+            <span id="todayCount" class="count-badge">0 / 0</span>
+          </div>
+          <div id="todayHabits" class="today-habits"></div>
+        </article>
+
+        <article class="stat-card">
+          <p class="eyebrow">Monthly summary</p>
+          <dl class="stats">
+            <div><dt>Goal</dt><dd id="goalStat">0</dd></div>
+            <div><dt>Completed</dt><dd id="doneStat">0</dd></div>
+            <div><dt>Remaining</dt><dd id="leftStat">0</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section class="tracker-card" aria-labelledby="trackerTitle">
+        <div class="tracker-heading">
+          <div>
+            <p class="eyebrow">Monthly view</p>
+            <h2 id="trackerTitle">Habit grid</h2>
+          </div>
+          <div class="legend" aria-label="Table legend">
+            <span><i class="legend-check" aria-hidden="true"></i> Complete</span>
+            <span><i class="legend-today" aria-hidden="true"></i> Today</span>
+          </div>
+        </div>
+        <div class="scroll" tabindex="0" aria-label="Scrollable habit tracker">
+          <table id="grid"></table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
