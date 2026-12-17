@@ -3,90 +3,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Month Habit Tracker</title>
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Habit Studio — Personal dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="app-header">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">HT</span>
-        <div>
-          <p class="eyebrow">Personal dashboard</p>
-          <h1>Month Habit Tracker</h1>
-        </div>
-      </div>
-
+      <a class="brand" href="#" aria-label="Habit Studio home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span><span class="eyebrow">PERSONAL DASHBOARD</span><strong>Habit Studio</strong></span>
+      </a>
       <div class="header-actions">
         <div class="month-picker" aria-label="Choose month and year">
-          <label for="month">Month</label>
-          <select id="month" aria-label="Month"></select>
-          <label for="year">Year</label>
-          <select id="year" aria-label="Year"></select>
+          <button id="prevPeriod" class="icon-button subtle" type="button" aria-label="Previous period">‹</button>
+          <label class="sr-only" for="month">Month</label><select id="month" aria-label="Month"></select>
+          <label class="sr-only" for="year">Year</label><select id="year" aria-label="Year"></select>
+          <button id="nextPeriod" class="icon-button subtle" type="button" aria-label="Next period">›</button>
         </div>
-        <button id="themeToggle" class="icon-button" type="button" aria-label="Switch to dark mode" title="Switch theme">
-          <span class="theme-icon" aria-hidden="true">◐</span>
-        </button>
+        <button id="themeToggle" class="icon-button" type="button" aria-label="Switch to dark mode" title="Switch theme"><span aria-hidden="true">◐</span></button>
       </div>
     </header>
 
     <main>
       <section class="overview" aria-label="Habit overview">
-        <article class="progress-card">
+        <article class="card progress-card">
           <div class="progress-copy">
-            <p class="eyebrow">Overall progress</p>
-            <div class="progress-value"><strong id="progressPct">0%</strong><span>completed</span></div>
+            <p class="eyebrow">OVERALL PROGRESS</p>
+            <div class="progress-value"><strong id="progressPct">0%</strong><span>this month</span></div>
             <p id="progressMeta">0 of 0 habits completed</p>
           </div>
-          <div id="progressRing" class="progress-ring" role="img" aria-label="0 percent complete">
-            <div class="progress-ring-inner">
-              <span id="ringPct">0%</span>
-            </div>
-          </div>
+          <div id="progressRing" class="progress-ring" role="img" aria-label="0 percent complete"><div class="progress-ring-inner"><span id="ringPct">0%</span></div></div>
         </article>
-
-        <article class="today-card">
-          <div class="card-heading">
-            <div>
-              <p class="eyebrow">Today</p>
-              <h2 id="todayTitle">Daily habits</h2>
-            </div>
-            <span id="todayCount" class="count-badge">0 / 0</span>
-          </div>
+        <article class="card today-card">
+          <div class="card-heading"><div><p class="eyebrow">TODAY</p><h2 id="todayTitle">Daily habits</h2></div><span id="todayCount" class="count-badge">0 / 0</span></div>
           <div id="todayHabits" class="today-habits"></div>
         </article>
-
-        <article class="stat-card">
-          <p class="eyebrow">Month Summary</p>
-          <dl class="stats">
-            <div><dt>Goal</dt><dd id="goalStat">0</dd></div>
-            <div><dt>Completed</dt><dd id="doneStat">0</dd></div>
-            <div><dt>Remaining</dt><dd id="leftStat">0</dd></div>
-          </dl>
+        <article class="card stat-card">
+          <p class="eyebrow">MONTHLY SUMMARY</p>
+          <dl class="stats"><div><dt>Goal</dt><dd id="goalStat">0</dd></div><div><dt>Completed</dt><dd id="doneStat">0</dd></div><div><dt>Remaining</dt><dd id="leftStat">0</dd></div></dl>
         </article>
       </section>
 
-      <section class="tracker-card" aria-labelledby="trackerTitle">
-        <div class="tracker-heading">
-          <div>
-            <p class="eyebrow">Monthly view</p>
-            <h2 id="trackerTitle">Habit grid</h2>
-          </div>
-          <div class="legend" aria-label="Table legend">
-            <span><i class="legend-check" aria-hidden="true"></i> Complete</span>
-            <span><i class="legend-today" aria-hidden="true"></i> Today</span>
+      <section class="card calendar-card" aria-labelledby="calendarTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR ACTIVITY</p><h2 id="calendarTitle">Calendar</h2></div>
+          <div class="view-switch" role="group" aria-label="Calendar view">
+            <button type="button" data-view="day">Daily</button><button type="button" data-view="week">Weekly</button><button type="button" data-view="month" class="active">Monthly</button><button type="button" data-view="year">Yearly</button>
           </div>
         </div>
-        <div class="scroll" tabindex="0" aria-label="Scrollable habit tracker">
-          <table id="grid"></table>
+        <div id="calendarView" class="calendar-view"></div>
+        <div class="range-filter">
+          <div><p class="eyebrow">CUSTOM DATE RANGE</p><p class="muted small">Review records and analytics for any period.</p></div>
+          <label>Start date<input id="rangeStart" type="date"></label><label>End date<input id="rangeEnd" type="date"></label>
+          <div class="range-actions"><button id="applyRange" class="button secondary" type="button">Apply filter</button><button id="clearRange" class="button quiet" type="button">Clear</button></div>
+          <div id="rangeSummary" class="range-summary"></div>
         </div>
+      </section>
+
+      <section class="card tracker-card" aria-labelledby="trackerTitle">
+        <div class="section-heading tracker-heading">
+          <div><p class="eyebrow">MONTHLY VIEW</p><h2 id="trackerTitle">Habit grid</h2><p class="muted small">Track daily completions across the month.</p></div>
+          <div class="legend"><span><i class="legend-check"></i>Complete</span><span><i class="legend-today"></i>Today</span></div>
+        </div>
+        <div id="habitManager" class="habit-manager"></div>
+        <div class="scroll" tabindex="0" aria-label="Scrollable habit tracker"><table id="grid"></table></div>
+      </section>
+
+      <section class="analytics-layout">
+        <article class="card analytics-card">
+          <div class="section-heading compact"><div><p class="eyebrow">PERSONAL REPORT</p><h2 id="reportTitle">Habit analytics</h2></div>
+            <label class="select-label">Habit<select id="reportHabit"></select></label>
+          </div>
+          <div class="filter-pills" role="group" aria-label="Habit analytics period">
+            <button type="button" data-report-filter="day">Daily</button><button type="button" data-report-filter="10days">Last 10 days</button><button type="button" data-report-filter="week">Weekly</button><button type="button" data-report-filter="month" class="active">Monthly</button><button type="button" data-report-filter="year">Yearly</button><button type="button" data-report-filter="custom">Custom range</button>
+          </div>
+          <div id="habitReport" class="report-content"></div>
+        </article>
+        <article class="card analytics-card compare-card">
+          <div class="section-heading compact"><div><p class="eyebrow">COMPARE</p><h2>Combined analytics</h2></div><span id="comparePeriod" class="muted small"></span></div>
+          <div id="compareHabits" class="compare-habits"></div>
+          <div id="comparison" class="comparison"></div>
+        </article>
       </section>
     </main>
   </div>
+
+  <dialog id="habitDialog" class="habit-dialog">
+    <form id="habitForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">YOUR ROUTINE</p><h2 id="dialogTitle">Add a habit</h2></div><button id="closeDialog" class="icon-button subtle" type="button" aria-label="Close">×</button></div>
+      <input id="editingHabitId" type="hidden">
+      <label>Habit name<input id="habitName" maxlength="60" required placeholder="e.g. Morning walk"></label>
+      <label>Emoji <span class="muted">(optional)</span><input id="habitEmoji" maxlength="8" placeholder="e.g. 🌿"></label>
+      <div class="dialog-actions"><button id="cancelHabit" class="button quiet" type="button">Cancel</button><button class="button primary" type="submit">Save habit</button></div>
+    </form>
+  </dialog>
   <script src="script.js"></script>
 </body>
 </html>
