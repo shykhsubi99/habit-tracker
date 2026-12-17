@@ -24,8 +24,8 @@ const addMonths = (date, count) => new Date(date.getFullYear(), date.getMonth() 
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const makeId = () => window.crypto && crypto.randomUUID ? crypto.randomUUID() : `habit-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 const daysBetween = (start, end) => Math.round((end - start) / 86400000);
-const today = new Date();
-const todayKey = localDate(today);
+let today = new Date();
+let todayKey = localDate(today);
 
 function defaultHabitList() {
   return DEFAULT_HABITS.map(([name, emoji], index) => ({ id: `default-${index + 1}`, name, emoji, createdOn: todayKey }));
@@ -96,7 +96,7 @@ function loadState() {
 const state = loadState();
 const preferences = state.preferences;
 let view = ["day", "week", "month", "year"].includes(preferences.view) ? preferences.view : "month";
-let selectedDate = parseDate(preferences.selectedDate) || new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
 let reportFilter = "month";
 let activeRange = null;
 let reportRange = null;
@@ -281,6 +281,8 @@ function weekStart(date) {
 }
 
 function renderGrid() {
+  const scroller = document.querySelector(".scroll");
+  const previousScrollLeft = scroller ? scroller.scrollLeft : 0;
   const year = selectedDate.getFullYear(), month = selectedDate.getMonth();
   const { count } = monthDays(year, month);
   const start = weekStart(selectedDate);
@@ -301,19 +303,22 @@ function renderGrid() {
   html += `<th class="goal-col" rowspan="3">Done</th><th class="goal-col" rowspan="3">Rate</th></tr><tr class="date-header"><th class="name">DATE</th>`;
   for (let index = 0; index < weeks * 7; index++) {
     const date = addDays(start, index), inMonth = date.getMonth() === month;
-    html += `<th class="date-cell ${inMonth && localDate(date) === todayKey ? "today" : ""} ${inMonth ? "" : "outside"}">${inMonth ? date.getDate() : ""}</th>`;
+    const key = localDate(date);
+    html += `<th data-date="${key}" class="date-cell ${inMonth && key === todayKey ? "today" : ""} ${inMonth && key === localDate(selectedDate) ? "selected" : ""} ${inMonth ? "" : "outside"}">${inMonth ? date.getDate() : ""}</th>`;
   }
   html += `</tr><tr class="day-header"><th class="name">DAY</th>`;
   for (let index = 0; index < weeks * 7; index++) {
     const date = addDays(start, index), inMonth = date.getMonth() === month;
-    html += `<th class="day-cell ${inMonth && localDate(date) === todayKey ? "today" : ""} ${inMonth ? "" : "outside"}">${inMonth ? DAYS[date.getDay()] : ""}</th>`;
+    const key = localDate(date);
+    html += `<th data-date="${key}" class="day-cell ${inMonth && key === todayKey ? "today" : ""} ${inMonth && key === localDate(selectedDate) ? "selected" : ""} ${inMonth ? "" : "outside"}">${inMonth ? DAYS[date.getDay()] : ""}</th>`;
   }
   html += `</tr></thead><tbody>`;
   state.habits.forEach((habit, habitIndex) => {
     html += `<tr class="habit-row"><th scope="row" class="name habit-name"><span class="habit-emoji">${escapeHtml(habit.emoji)}</span><button type="button" class="habit-report-link" data-open-report="${escapeHtml(habit.id)}">${escapeHtml(habit.name)}</button></th>`;
     for (let index = 0; index < weeks * 7; index++) {
       const date = addDays(start, index), key = localDate(date), inMonth = date.getMonth() === month;
-      html += `<td class="grid-check ${inMonth ? "" : "outside"} ${inMonth && key === todayKey ? "today" : ""}"><input type="checkbox" data-habit="${escapeHtml(habit.id)}" data-date="${key}" ${inMonth && checked(habit.id, key) ? "checked" : ""} ${inMonth ? "" : "disabled"} aria-label="${escapeHtml(habit.name)}, ${key}"></td>`;
+      const isComplete = inMonth && checked(habit.id, key);
+      html += `<td data-date="${key}" class="grid-check ${inMonth ? "" : "outside"} ${inMonth && key === todayKey ? "today" : ""} ${inMonth && key === localDate(selectedDate) ? "selected" : ""} ${isComplete ? "is-complete" : ""}"><input type="checkbox" data-habit="${escapeHtml(habit.id)}" data-date="${key}" ${isComplete ? "checked" : ""} ${inMonth ? "" : "disabled"} aria-label="${escapeHtml(habit.name)}, ${key}"></td>`;
     }
     html += `<td class="goal-value">${goals[habitIndex].completed}</td><td class="rate-value"><span>${Math.round(goals[habitIndex].percent)}%</span><i><b style="width:${goals[habitIndex].percent}%"></b></i></td></tr>`;
   });
@@ -324,7 +329,8 @@ function renderGrid() {
   }
   html += `<td colspan="2" class="summary-total">${state.habits.reduce((sum, item) => sum + goals[state.habits.indexOf(item)].completed, 0)} / ${state.habits.length * count} done</td></tr></tbody>`;
   $("grid").innerHTML = html;
-  $("habitManager").innerHTML = `<div class="manager-label"><span class="eyebrow">YOUR HABITS <b>${state.habits.length}</b></span><button id="addHabit" class="button primary" type="button"><span aria-hidden="true">＋</span> Add habit</button></div><div class="habit-chips">${state.habits.map(habit => `<div class="habit-chip"><span>${escapeHtml(habit.emoji)} ${escapeHtml(habit.name)}</span><button type="button" data-edit-habit="${escapeHtml(habit.id)}" aria-label="Edit ${escapeHtml(habit.name)}">Edit</button><button type="button" class="delete-habit" data-delete-habit="${escapeHtml(habit.id)}" aria-label="Delete ${escapeHtml(habit.name)}">×</button></div>`).join("") || `<span class="muted small">No habits yet — add the first one.</span>`}</div>${state.archivedHabits.length ? `<div class="archived-list"><span class="muted small">Archived habits — history preserved</span>${state.archivedHabits.map(habit => `<div class="habit-chip"><span>${escapeHtml(habit.emoji)} ${escapeHtml(habit.name)}</span><button type="button" data-restore-habit="${escapeHtml(habit.id)}">Restore</button></div>`).join("")}</div>` : ""}`;
+  if (scroller) scroller.scrollLeft = previousScrollLeft;
+  $("habitManager").innerHTML = `<details class="habit-manager-details"><summary>Manage habits <span>${state.habits.length} active</span></summary><div class="habit-chips">${state.habits.map(habit => `<div class="habit-chip"><span>${escapeHtml(habit.emoji)} ${escapeHtml(habit.name)}</span><button type="button" data-edit-habit="${escapeHtml(habit.id)}" aria-label="Edit ${escapeHtml(habit.name)}">Edit</button><button type="button" class="delete-habit" data-delete-habit="${escapeHtml(habit.id)}" aria-label="Remove ${escapeHtml(habit.name)}">Remove</button></div>`).join("") || `<span class="muted small">No habits yet — add the first one.</span>`}</div>${state.archivedHabits.length ? `<div class="archived-list"><span class="muted small">Archived habits — history preserved</span>${state.archivedHabits.map(habit => `<div class="habit-chip"><span>${escapeHtml(habit.emoji)} ${escapeHtml(habit.name)}</span><button type="button" data-restore-habit="${escapeHtml(habit.id)}">Restore</button></div>`).join("")}</div>` : ""}</details>`;
 }
 
 function renderHabitReport() {
@@ -408,6 +414,52 @@ function render() {
   renderRangeSummary();
 }
 
+function scrollGridToToday() {
+  const scroller = document.querySelector(".scroll");
+  const cell = $("grid").querySelector(`.date-cell[data-date="${todayKey}"]`);
+  const stickyName = $("grid").querySelector("thead .name");
+  if (!scroller || !cell || !stickyName || !scroller.clientWidth) return false;
+
+  if (scroller.scrollWidth <= scroller.clientWidth) return true;
+
+  const scrollerRect = scroller.getBoundingClientRect();
+  const cellLeft = cell.getBoundingClientRect().left - scrollerRect.left - scroller.clientLeft + scroller.scrollLeft;
+  const stickyWidth = stickyName.getBoundingClientRect().width;
+  const availableWidth = Math.max(0, scroller.clientWidth - stickyWidth);
+  if (!availableWidth) return false;
+
+  const targetLeft = cellLeft - stickyWidth - Math.max(0, (availableWidth - cell.getBoundingClientRect().width) / 2);
+  scroller.scrollLeft = Math.round(Math.max(0, Math.min(targetLeft, scroller.scrollWidth - scroller.clientWidth)));
+
+  const positionedCell = cell.getBoundingClientRect();
+  const visibleLeft = scrollerRect.left + scroller.clientLeft + stickyWidth;
+  const visibleRight = scrollerRect.right - (scroller.offsetWidth - scroller.clientWidth - scroller.clientLeft);
+  return positionedCell.left >= visibleLeft - 1 && positionedCell.right <= visibleRight + 1;
+}
+
+function returnToToday() {
+  const current = new Date();
+  const currentKey = localDate(current);
+  const needsRender = currentKey !== todayKey || currentKey !== localDate(selectedDate);
+  today = current;
+  todayKey = currentKey;
+  selectedDate = new Date(current.getFullYear(), current.getMonth(), current.getDate(), 12);
+  if (needsRender) {
+    persist();
+    render();
+  }
+  return scrollGridToToday();
+}
+
+function positionGridAfterLoad() {
+  let attempts = 0;
+  const position = () => {
+    attempts++;
+    if (!returnToToday() && attempts < 5) requestAnimationFrame(position);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(position));
+}
+
 function changeSelectedDate(date) {
   selectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
   persist();
@@ -432,6 +484,7 @@ function openHabitDialog(habit) {
 }
 
 function bindEvents() {
+  $("addHabit").addEventListener("click", () => openHabitDialog(null));
   $("themeToggle").addEventListener("click", () => {
     const dark = document.documentElement.dataset.theme !== "dark";
     if (dark) document.documentElement.dataset.theme = "dark";
@@ -484,7 +537,6 @@ function bindEvents() {
     if (event.key === "Enter" && event.target.matches("[data-open-report]")) event.target.click();
   });
   $("habitManager").addEventListener("click", event => {
-    if (event.target.id === "addHabit") openHabitDialog(null);
     const edit = event.target.closest("[data-edit-habit]");
     if (edit) openHabitDialog(state.habits.find(habit => habit.id === edit.dataset.editHabit));
     const remove = event.target.closest("[data-delete-habit]");
@@ -562,6 +614,11 @@ function initialize() {
   document.querySelectorAll("[data-report-filter]").forEach(button => button.classList.toggle("active", button.dataset.reportFilter === reportFilter));
   bindEvents();
   render();
+  if (document.readyState === "complete") positionGridAfterLoad();
+  else window.addEventListener("load", positionGridAfterLoad, { once: true });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) positionGridAfterLoad();
+  });
 }
 
 initialize();
